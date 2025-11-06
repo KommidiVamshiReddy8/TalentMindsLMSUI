@@ -1,271 +1,146 @@
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import ScrollToTop from "./components/ScrollToTop";
 
-/* ✅ Using your actual AppState file (not AppContext) */
-import { AppStateProvider } from "./state/AppState.jsx";
+import MainLayout from "./layouts/MainLayout";
 
-/* Layout Components */
-import Header from "./components/Header.jsx";
-import Footer from "./components/Footer.jsx";
+/* ============ PUBLIC PAGES ============ */
+import Home from "./pages/Home";
+import Explore from "./pages/Explore";
+import Resources from "./pages/Resources";
+import Business from "./pages/Business";
+import Reviews from "./pages/Reviews";
+import HireTalent from "./pages/HireTalent";
+import Partnerships from "./pages/Partnerships";
+import Scholarships from "./pages/Scholarships";
+import FAQ from "./pages/FAQ";
+import Support from "./pages/Support";
+import BecomeMentorPage from "./pages/BecomeMentorPage";
 
-/* Main Components */
-import Home from "./pages/Home.jsx";
-import HeroBannerSlider from "./components/HeroBannerSlider.jsx";
+/* ============ HERO BANNER SUB-PAGES ============ */
+import ExplorePrograms from "./pages/HeroBannerSlider/ExplorePrograms";
+import JoinNow from "./pages/HeroBannerSlider/JoinNow";
+import LearnMore from "./pages/HeroBannerSlider/LearnMore";
+import BrowseCourses from "./pages/HeroBannerSlider/BrowseCourses";
+import BusinessSolutions from "./pages/HeroBannerSlider/BusinessSolutions";
 
-/* Hero Banner Pages */
-import ExplorePrograms from "./pages/HeroBannerSlider/ExplorePrograms.jsx";
-import JoinNow from "./pages/HeroBannerSlider/JoinNow.jsx";
-import LearnMore from "./pages/HeroBannerSlider/LearnMore.jsx";
-import BrowseCourses from "./pages/HeroBannerSlider/BrowseCourses.jsx";
-import BusinessSolutions from "./pages/HeroBannerSlider/BusinessSolutions.jsx";
+/* ============ PROGRAM DETAILS ============ */
+import FullStackProgramDetails from "./pages/ExploreProgramDetails/FullStackProgramDetails";
+import DataScienceProgramDetails from "./pages/ExploreProgramDetails/DataScienceProgramDetails";
+import CyberSecurityProgramDetails from "./pages/ExploreProgramDetails/CyberSecurityProgramDetails";
+import CloudDevOpsProgramDetails from "./pages/ExploreProgramDetails/CloudDevOpsProgramDetails";
 
-/* Public Pages */
-import CoursesPage from "./pages/CoursesPage.jsx";
-import CourseDetail from "./pages/CourseDetail.jsx";
-import ContactPage from "./pages/ContactPage.jsx";
-import BecomeMentorPage from "./pages/BecomeMentorPage.jsx";
-import LoginPage from "./pages/LoginPage.jsx";
-import SignupPage from "./pages/SignupPage.jsx";
-import OtpVerifyPage from "./pages/OtpVerifyPage.jsx";
-import Explore from "./pages/Explore.jsx";
+/* ============ COURSE RELATED ============ */
+import CoursesPage from "./pages/CoursesPage";
+import CourseDetail from "./pages/CourseDetail";
 
-/* Forgot Password Flow */
-import ForgotPasswordPage from "./pages/forgotPasswordFlow/ForgotPasswordPage.jsx";
-import ResetOtpVerifyPage from "./pages/forgotPasswordFlow/ResetOtpVerifyPage.jsx";
-import ResetPasswordPage from "./pages/forgotPasswordFlow/ResetPasswordPage.jsx";
+/* ============ CONTACT / AUTH / SUPPORT ============ */
+import ContactPage from "./pages/ContactPage";
+import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage";
+import OtpVerifyPage from "./pages/OtpVerifyPage";
+import ForgotPasswordPage from "./pages/forgotPasswordFlow/ForgotPasswordPage";
+import ResetOtpVerifyPage from "./pages/forgotPasswordFlow/ResetOtpVerifyPage";
+import ResetPasswordPage from "./pages/forgotPasswordFlow/ResetPasswordPage";
 
-/* Learner Dashboard */
-import LearnerLayout from "./layouts/LearnerLayout.jsx";
-import DashboardHome from "./pages/LearnerDashBoard/DashboardHome.jsx";
-import MyCourses from "./pages/LearnerDashBoard/MyCourses.jsx";
-import CourseDetails from "./pages/LearnerDashBoard/CourseDetails.jsx";
-import Assignments from "./pages/LearnerDashBoard/Assignments.jsx";
-import Discussions from "./pages/LearnerDashBoard/Discussions.jsx";
-import Notifications from "./pages/LearnerDashBoard/Notifications.jsx";
-import MyProfile from "./pages/LearnerDashBoard/MyProfile.jsx";
-import Settings from "./pages/LearnerDashBoard/Settings.jsx";
-import Grades from "./pages/LearnerDashBoard/Grades.jsx";
+/* ============ LEARNER DASHBOARD ============ */
+import LearnerLayout from "./layouts/LearnerLayout";
+import DashboardHome from "./pages/LearnerDashBoard/DashboardHome";
+import MyCourses from "./pages/LearnerDashBoard/MyCourses";
+import CourseDetails from "./pages/LearnerDashBoard/CourseDetails";
+import Assignments from "./pages/LearnerDashBoard/Assignments";
+import Discussions from "./pages/LearnerDashBoard/Discussions";
+import Notifications from "./pages/LearnerDashBoard/Notifications";
+import Grades from "./pages/LearnerDashBoard/Grades";
+import MyProfile from "./pages/LearnerDashBoard/MyProfile";
+import Settings from "./pages/LearnerDashBoard/Settings";
+
+/* ============ 404 PAGE ============ */
+const NotFoundPage = () => (
+  <div
+    style={{
+      textAlign: "center",
+      padding: "120px 20px",
+      background: "#f8fafc",
+      minHeight: "70vh",
+    }}
+  >
+    <h1 style={{ color: "#0b4da3", fontSize: "2.5rem", fontWeight: "800" }}>
+      404 - Page Not Found
+    </h1>
+    <p style={{ color: "#475569", marginTop: "10px", fontSize: "1.1rem" }}>
+      Oops! The page you’re looking for doesn’t exist or has been moved.
+    </p>
+  </div>
+);
 
 export default function App() {
   return (
-    <AppStateProvider>
-      <ScrollToTop />
-      <div className="content-area">
-        <Routes>
-          {/* 🏠 Home (with Hero Banner) */}
-          <Route
-            path="/"
-            element={
-              <>
-                <Header />
-                <HeroBannerSlider />
-                {/* <Home /> */}
-                <Footer />
-              </>
-            }
-          />
+    <>
+      
+      <Routes>
+        {/* 🌐 Main Layout (Header + Public Pages) */}
+        <Route element={<MainLayout />}>
+          {/* Home */}
+          <Route path="/" element={<Home />} />
 
-          {/* 📚 Public Pages */}
-          <Route
-            path="/courses"
-            element={
-              <>
-                <Header />
-                <CoursesPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/courses/:slug"
-            element={
-              <>
-                <Header />
-                <CourseDetail />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/contact"
-            element={
-              <>
-                <Header />
-                <ContactPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/become-mentor"
-            element={
-              <>
-                <Header />
-                <BecomeMentorPage />
-                <Footer />
-              </>
-            }
-          />
+          {/* Core Pages */}
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/resources" element={<Resources />} />
+          <Route path="/business" element={<Business />} />
+          <Route path="/reviews" element={<Reviews />} />
+          <Route path="/hire" element={<HireTalent />} />
+          <Route path="/become-mentor" element={<BecomeMentorPage />} />
+          <Route path="/partnerships" element={<Partnerships />} />
+          <Route path="/scholarships" element={<Scholarships />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/support" element={<Support />} />
 
-          {/* 🔑 Auth Pages */}
-          <Route
-            path="/login"
-            element={
-              <>
-                <Header />
-                <LoginPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/signup"
-            element={
-              <>
-                <Header />
-                <SignupPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/verify-otp"
-            element={
-              <>
-                <Header />
-                <OtpVerifyPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/forgot-password"
-            element={
-              <>
-                <Header />
-                <ForgotPasswordPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/reset-otp-verify"
-            element={
-              <>
-                <Header />
-                <ResetOtpVerifyPage />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/reset-password"
-            element={
-              <>
-                <Header />
-                <ResetPasswordPage />
-                <Footer />
-              </>
-            }
-          />
+          {/* Courses */}
+          <Route path="/courses" element={<CoursesPage />} />
+          <Route path="/courses/:slug" element={<CourseDetail />} />
 
-          {/* 🎓 Learner Dashboard (no Header/Footer) */}
-          <Route path="/dashboard" element={<LearnerLayout />}>
-            <Route index element={<DashboardHome />} />
-            <Route path="my-courses" element={<MyCourses />} />
-            <Route path="course/:id" element={<CourseDetails />} />
-            <Route path="assignments" element={<Assignments />} />
-            <Route path="discussions" element={<Discussions />} />
-            <Route path="notifications" element={<Notifications />} />
-            <Route path="grades" element={<Grades />} />
-            <Route path="profile" element={<MyProfile />} />
-            <Route path="settings" element={<Settings />} />
-          </Route>
+          {/* Contact + Auth */}
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/verify-otp" element={<OtpVerifyPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-otp-verify" element={<ResetOtpVerifyPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          {/* 🌟 Hero Banner Related Pages */}
-          <Route
-            path="/explore-programs"
-            element={
-              <>
-                <Header />
-                <ExplorePrograms />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/join-learning-community"
-            element={
-              <>
-                <Header />
-                <JoinNow />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/learn-more-about-us"
-            element={
-              <>
-                <Header />
-                <LearnMore />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/browse-all-courses"
-            element={
-              <>
-                <Header />
-                <BrowseCourses />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/business-solutions"
-            element={
-              <>
-                <Header />
-                <BusinessSolutions />
-                <Footer />
-              </>
-            }
-          />
+          {/* Hero Banner Actions */}
+          <Route path="/explore-programs" element={<ExplorePrograms />} />
+          <Route path="/join-learning-community" element={<JoinNow />} />
+          <Route path="/learn-more-about-us" element={<LearnMore />} />
+          <Route path="/browse-all-courses" element={<BrowseCourses />} />
+          <Route path="/business-solutions" element={<BusinessSolutions />} />
 
-          {/* 🌍 Explore Page */}
-          <Route
-            path="/explore"
-            element={
-              <>
-                <Header />
-                <Explore />
-                <Footer />
-              </>
-            }
-          />
+          {/* Program Details */}
+          <Route path="/programs/fullstack" element={<FullStackProgramDetails />} />
+          <Route path="/programs/datascience" element={<DataScienceProgramDetails />} />
+          <Route path="/programs/cybersecurity" element={<CyberSecurityProgramDetails />} />
+          <Route path="/programs/cloud-devops" element={<CloudDevOpsProgramDetails />} />
 
-          {/* 🧭 Redirects & Fallbacks */}
+          {/* Default redirect */}
           <Route path="/start" element={<Navigate to="/login" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Route>
 
-        <style>{`
-          :root {
-            --brand-blue: #2563eb;
-            --muted: #e6eef9;
-            --bg: #fff;
-          }
+        {/* 🧑‍🎓 Learner Dashboard */}
+        <Route path="/dashboard" element={<LearnerLayout />}>
+          <Route index element={<DashboardHome />} />
+          <Route path="my-courses" element={<MyCourses />} />
+          <Route path="course/:id" element={<CourseDetails />} />
+          <Route path="assignments" element={<Assignments />} />
+          <Route path="discussions" element={<Discussions />} />
+          <Route path="notifications" element={<Notifications />} />
+          <Route path="grades" element={<Grades />} />
+          <Route path="profile" element={<MyProfile />} />
+          <Route path="settings" element={<Settings />} />
+        </Route>
 
-          :where(html, body, #root) { 
-            box-sizing: border-box; 
-            margin: 0; 
-            padding: 0;
-          }
-        `}</style>
-      </div>
-    </AppStateProvider>
+        {/* 🧭 404 - Fallback */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </>
   );
 }

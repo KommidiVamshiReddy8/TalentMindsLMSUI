@@ -13,7 +13,7 @@ export default function HomePage() {
       <section style={{ padding: "30px 0" }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 18px" }}>
           <h2 style={{ margin: 0 }}>Popular courses</h2>
-         // <p style={{ color: "#6b7280", marginTop: 6 }}>Top trending courses people enroll in</p>
+          <p style={{ color: "#6b7280", marginTop: 6 }}>Top trending courses people enroll in</p>
         </div>
         <CoursesGrid courses={popular} />
       </section>

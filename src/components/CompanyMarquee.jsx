@@ -14,17 +14,32 @@ const companies = [
   { name: "HCLTech", logo: "https://logo.clearbit.com/hcltech.com" },
 ];
 
+// Duplicate the array for seamless CSS animation
+const companyLogos = companies.concat(companies);
+const LOGO_COUNT = companies.length; // Used for dynamic width calculation
+
 export default function CompanyMarquee() {
+  // Setting the count as a style variable makes the animation precise
+  const marqueeStyle = {
+    '--logo-count': LOGO_COUNT,
+  };
+
   return (
     <div className="marquee-wrapper">
       <div className="marquee-inner wrap">
-        <h2 className="marquee-title">Our Hiring Partners</h2>
+        <h2 className="marquee-title">Trusted by TalentMinds Alumni at these Top Companies</h2>
 
-        <div className="marquee" aria-hidden="true">
+        <div className="marquee" aria-hidden="true" style={marqueeStyle}>
           <div className="track">
-            {companies.concat(companies).map((c, i) => (
+            {/* Map over the combined array */}
+            {companyLogos.map((c, i) => (
               <div className="logo" key={i}>
-                <img src={c.logo} alt={c.name} loading="lazy" />
+                <img 
+                  src={c.logo} 
+                  alt={c.name} 
+                  title={c.name} // Added title for accessibility on hover
+                  loading="lazy" 
+                />
               </div>
             ))}
           </div>
@@ -32,37 +47,97 @@ export default function CompanyMarquee() {
       </div>
 
       <style>{`
-        .marquee-wrapper { padding: 48px 0; background: #f8fafc; overflow: hidden; }
-        .wrap { max-width:1100px; margin:0 auto; padding: 0 16px; box-sizing:border-box; }
-        .marquee-title { color:#0f172a; font-size:1.6rem; font-weight:800; margin:0 0 18px; text-align:left; }
-
-        .marquee { overflow:hidden; width:100%; }
-        .track {
-          display:flex;
-          flex-wrap: nowrap;            /* prevent logos wrapping to next line */
-          align-items:center;
-          gap: 36px;
-          min-width: 200%;              /* duplicated set fits in track for smooth translate */
-          animation: scroll 28s linear infinite;
+        /* Setup CSS Variables for dynamic width and animation */
+        :root {
+          --marquee-speed: 28s; /* Total time to complete one loop */
+          --logo-gap: 36px;
+          --logo-count: 11; /* Default count if JS fails, but JS overrides this */
+        }
+        .marquee-wrapper { 
+            padding: 48px 0; 
+            background: #f8fafc; 
+            overflow: hidden; 
+            user-select: none; /* Prevent selection */
+        }
+        .wrap { 
+            max-width:1300px; /* Slightly wider wrap for more logos to show */
+            margin:0 auto; 
+            padding: 0 16px; 
+            box-sizing:border-box; 
+        }
+        .marquee-title { 
+            color:#0f172a; 
+            font-size:1.6rem; 
+            font-weight:700; 
+            margin:0 0 30px; 
+            text-align:center; /* Centered title is more common for this section */
         }
 
-        .logo { flex: 0 0 auto; display:flex; align-items:center; justify-content:center; }
-        .logo img { height:48px; width:auto; object-fit:contain; display:block; filter:grayscale(20%); }
+        .marquee { 
+            overflow:hidden; 
+            width:100%; 
+        }
+        
+        .track {
+          display:flex;
+          flex-wrap: nowrap; 
+          align-items:center;
+          gap: var(--logo-gap);
+          /* CRITICAL FIX: Calculates the width needed for one full cycle (2x logo set) */
+          width: calc((var(--logo-width, 140px) + var(--logo-gap)) * var(--logo-count) * 2); 
+          animation: scroll var(--marquee-speed) linear infinite;
+        }
+
+        /* PAUSE ON HOVER */
+        .marquee:hover .track {
+            animation-play-state: paused;
+        }
+
+        .logo { 
+            flex: 0 0 auto; 
+            display:flex; 
+            align-items:center; 
+            justify-content:center;
+            padding: 0 10px; /* Added internal padding for hover area */
+        }
+        
+        .logo img { 
+            height:48px; 
+            width:auto; 
+            max-width: 140px; /* Set a max width for large logos */
+            object-fit:contain; 
+            display:block; 
+            filter: grayscale(100%); /* Mute the colors */
+            opacity: 0.4; /* Soften the logos */
+            transition: all 0.3s ease;
+        }
+
+        .logo img:hover {
+            filter: grayscale(0%); /* Restore color on hover */
+            opacity: 1; /* Full opacity on hover */
+            cursor: pointer;
+        }
 
         @keyframes scroll {
+          /* Translates the full width of one set of logos */
           0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
+          100% { 
+            transform: translateX(calc(-1 * (var(--logo-width, 140px) + var(--logo-gap)) * var(--logo-count))); 
+          }
         }
 
         /* responsive */
+        @media (max-width: 1000px) {
+           .marquee-title { font-size:1.4rem; }
+        }
         @media (max-width: 900px) {
-          .track { gap: 24px; }
+          :root { --logo-gap: 24px; --marquee-speed: 24s; }
           .logo img { height:40px; }
-          .marquee-title { font-size:1.25rem; }
+          .marquee-title { font-size:1.25rem; margin-bottom: 20px; }
         }
 
         @media (max-width: 420px) {
-          .track { gap:16px; }
+          :root { --logo-gap: 16px; --marquee-speed: 20s; }
           .logo img { height:34px; }
           .marquee-wrapper { padding: 28px 0; }
         }

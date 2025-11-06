@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import courses from "../data/courses.jsx";
 
@@ -6,10 +6,17 @@ export default function CourseDetail() {
   const { slug } = useParams();
   const course = courses.find((c) => c.slug === slug);
 
+  // ✅ Scroll to top when the page loads
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [slug]);
+
   if (!course) {
     return (
       <div style={{ padding: "80px 20px", textAlign: "center" }}>
-        <h2 style={{ fontSize: "2rem", color: "#0b4da3" }}>Oops! Course Not Found 😕</h2>
+        <h2 style={{ fontSize: "2rem", color: "#0b4da3" }}>
+          Oops! Course Not Found 😕
+        </h2>
         <p style={{ color: "#6b7280", marginTop: 10 }}>
           The course you’re looking for isn’t available right now. It may have been removed or updated.
         </p>
@@ -47,6 +54,10 @@ export default function CourseDetail() {
           <img
             src={course.image}
             alt={course.title}
+            onError={(e) =>
+              (e.target.src =
+                "https://via.placeholder.com/800x400?text=Image+Unavailable")
+            }
             style={{
               width: "100%",
               borderRadius: 10,
@@ -55,8 +66,11 @@ export default function CourseDetail() {
               boxShadow: "0 3px 12px rgba(0,0,0,0.1)",
             }}
           />
+
           <h1 style={{ marginTop: 20, color: "#0b4da3" }}>{course.title}</h1>
-          <p style={{ color: "#4b5563", fontSize: "1.05rem" }}>{course.subtitle}</p>
+          <p style={{ color: "#4b5563", fontSize: "1.05rem" }}>
+            {course.subtitle}
+          </p>
 
           <h3 style={{ marginTop: 30, color: "#1e293b" }}>📘 About this Course</h3>
           <p style={{ color: "#374151", lineHeight: 1.7, marginTop: 8 }}>
@@ -93,6 +107,20 @@ export default function CourseDetail() {
             Average Rating: <strong>{course.rating}</strong> / 5.0 — Trusted by{" "}
             <strong>{course.students.toLocaleString()}</strong> learners worldwide.
           </p>
+
+          {/* Back to Home */}
+          <Link
+            to="/"
+            style={{
+              display: "inline-block",
+              marginTop: 30,
+              color: "#2563eb",
+              fontWeight: 600,
+              textDecoration: "none",
+            }}
+          >
+            ← Back to All Courses
+          </Link>
         </div>
 
         {/* RIGHT SIDEBAR */}
@@ -110,6 +138,10 @@ export default function CourseDetail() {
           <img
             src={course.image}
             alt={course.title}
+            onError={(e) =>
+              (e.target.src =
+                "https://via.placeholder.com/400x250?text=Course+Preview")
+            }
             style={{
               width: "100%",
               borderRadius: 8,
@@ -146,10 +178,12 @@ export default function CourseDetail() {
               transition: "0.2s",
             }}
             onMouseEnter={(e) =>
-              (e.target.style.background = "linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 100%)")
+              (e.target.style.background =
+                "linear-gradient(90deg, #1d4ed8 0%, #0ea5e9 100%)")
             }
             onMouseLeave={(e) =>
-              (e.target.style.background = "linear-gradient(90deg, #2563eb 0%, #38bdf8 100%)")
+              (e.target.style.background =
+                "linear-gradient(90deg, #2563eb 0%, #38bdf8 100%)")
             }
           >
             Enroll Now
