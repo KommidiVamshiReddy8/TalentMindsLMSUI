@@ -24,12 +24,12 @@ const testimonials = [
     text: "TalentMinds helped me master frontend development from scratch. The React projects, design reviews, and guidance shaped my portfolio beautifully.",
     image: manikanta,
   },
-  {
-    name: "Anusha",
-    role: "Network Engineer at Accenture",
-    text: "From networking fundamentals to advanced troubleshooting, the structured content and expert-led sessions helped me excel in real-world network setups.",
-    image: anusha,
-  },
+  // {
+  //   name: "Anusha",
+  //   role: "Network Engineer at Accenture",
+  //   text: "From networking fundamentals to advanced troubleshooting, the structured content and expert-led sessions helped me excel in real-world network setups.",
+  //   image: anusha,
+  // },
   {
     name: "Sai Kiran",
     role: "Full Stack Developer at Hypergrid Technology Pvt. Ltd.",

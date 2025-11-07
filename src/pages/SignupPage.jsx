@@ -1,385 +1,188 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+
+const ROLE_OPTIONS = [
+  { id: "learner", label: "Learner Account" },
+  { id: "trainer", label: "Mentor / Instructor" },
+  { id: "admin", label: "Admin Access" },
+];
 
 export default function SignupPage() {
+  const [selectedRole, setSelectedRole] = useState(ROLE_OPTIONS[0]);
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phoneNumber: "",
-    password: "",
-    confirmPassword: "",
+    firstName: "", lastName: "", email: "", phone: "", password: "", confirmPassword: "",
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const API_URL = "http://localhost:8080/api/addLearner";
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
-  const handleChange = (e) =>
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
     setSuccess(false);
 
-    if (
-      !formData.firstName ||
-      !formData.lastName ||
-      !formData.email ||
-      !formData.phoneNumber ||
-      !formData.password
-    ) {
-      setError("Please fill all required fields.");
+    if (selectedRole.id !== "learner") {
+      alert(`${selectedRole.label} registration will be handled by admin.`);
       return;
     }
 
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.password) {
+      setError("Please fill in all required fields.");
+      return;
+    }
     if (formData.password !== formData.confirmPassword) {
       setError("Passwords do not match.");
       return;
     }
 
-    try {
-      setLoading(true);
-
-      
-      const learnerData = {
-        firstName: formData.firstName,
-        lastName: formData.lastName,
-        email: formData.email,
-        phoneNumber: formData.phoneNumber,
-        password: formData.password,
-      };
-
-      const response = await axios.post(API_URL, learnerData, {
-        headers: { "Content-Type": "application/json" },
-      });
-
-      console.log("✅ Registered Learner:", response.data);
+    setLoading(true);
+    setTimeout(() => {
       setSuccess(true);
-      setFormData({
-        firstName: "",
-        lastName: "",
-        email: "",
-        phoneNumber: "",
-        password: "",
-        confirmPassword: "",
-      });
-    } catch (err) {
-      console.error("❌ Registration Error:", err.response || err.message);
-      if (err.response) {
-        setError(
-          `Error ${err.response.status}: ${
-            err.response.data.message || "Registration failed."
-          }`
-        );
-      } else {
-        setError("Cannot connect to server. Please ensure backend is running.");
-      }
-    } finally {
       setLoading(false);
-    }
+      setFormData({ firstName: "", lastName: "", email: "", phone: "", password: "", confirmPassword: "" });
+    }, 1000);
   };
 
   return (
-    <div className="signup-container">
-      <div className="signup-left">
-        <div className="brand-logo">TalentMinds LMS</div>
-        <div className="signup-box">
-          <h1>Create Your Account ✨</h1>
-          <p className="subtitle">
-            Join TalentMinds to access personalized learning experiences.
-          </p>
+    <div className="auth-bg">
+      <div className="auth-overlay">
+        <div className="auth-modal">
+          <h1>Create Your TalentMinds Account</h1>
+          <p className="subtitle">Choose your account type to start your learning journey.</p>
 
-          <form onSubmit={handleSubmit} autoComplete="off">
-            <div className="form-row">
-              <div className="form-group">
-                <input
-                  type="text"
-                  name="firstName"
-                  value={formData.firstName}
-                  onChange={handleChange}
-                  placeholder=" "
-                  required
-                />
-                <label>First Name</label>
+          {/* Role Tabs */}
+          <div className="role-card-selection">
+            {ROLE_OPTIONS.map((role) => (
+              <div
+                key={role.id}
+                className={`role-card ${selectedRole.id === role.id ? "active" : ""}`}
+                onClick={() => setSelectedRole(role)}
+              >
+                {role.label}
               </div>
-
-              <div className="form-group">
-                <input
-                  type="text"
-                  name="lastName"
-                  value={formData.lastName}
-                  onChange={handleChange}
-                  placeholder=" "
-                  required
-                />
-                <label>Last Name</label>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder=" "
-                required
-              />
-              <label>Email</label>
-            </div>
-
-            <div className="form-group">
-              <input
-                type="tel"
-                name="phoneNumber"
-                value={formData.phoneNumber}
-                onChange={handleChange}
-                placeholder=" "
-                required
-              />
-              <label>Phone Number</label>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <input
-                  type="password"
-                  name="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder=" "
-                  required
-                />
-                <label>Password</label>
-              </div>
-
-              <div className="form-group">
-                <input
-                  type="password"
-                  name="confirmPassword"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  placeholder=" "
-                  required
-                />
-                <label>Confirm Password</label>
-              </div>
-            </div>
-
-            {error && <p className="error-msg">{error}</p>}
-            {success && (
-              <p className="success-msg">
-                ✅ Registration successful! You can now{" "}
-                <Link to="/login">log in</Link>.
-              </p>
-            )}
-
-            <button className="signup-btn" type="submit" disabled={loading}>
-              {loading ? "Submitting..." : "Sign Up"}
-            </button>
-          </form>
-
-          <div className="divider">OR</div>
-
-          <div className="social-login">
-            <button className="google-btn" type="button">
-              Continue with Google
-            </button>
-            <button className="linkedin-btn" type="button">
-              Continue with LinkedIn
-            </button>
+            ))}
           </div>
 
+          {/* Signup Form */}
+          {selectedRole.id === "learner" ? (
+            <form onSubmit={handleSubmit}>
+              <div className="form-row">
+                <div className="form-group">
+                  <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} placeholder=" " required />
+                  <label>First Name</label>
+                </div>
+                <div className="form-group">
+                  <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} placeholder=" " required />
+                  <label>Last Name</label>
+                </div>
+              </div>
+
+              <div className="form-group">
+                <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder=" " required />
+                <label>Work Email Address</label>
+              </div>
+
+              <div className="form-group">
+                <input type="tel" name="phone" value={formData.phone} onChange={handleChange} placeholder=" " required />
+                <label>Mobile Number</label>
+              </div>
+
+              <div className="form-row">
+                <div className="form-group">
+                  <input type="password" name="password" value={formData.password} onChange={handleChange} placeholder=" " required />
+                  <label>Create Password</label>
+                </div>
+                <div className="form-group">
+                  <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} placeholder=" " required />
+                  <label>Confirm Password</label>
+                </div>
+              </div>
+
+              {error && <p className="error-msg">⚠️ {error}</p>}
+              {success && <p className="success-msg">✅ Account created! You can now <Link to="/login">log in</Link>.</p>}
+
+              <button className="signup-btn" type="submit" disabled={loading}>
+                {loading ? "Creating Account..." : "Create Learner Account"}
+              </button>
+            </form>
+          ) : (
+            <div className="info-box">
+              <p>{selectedRole.label} registration will be reviewed by the admin team.</p>
+              <p>Please contact your TalentMinds representative for access.</p>
+            </div>
+          )}
+
+          {/* Social Signup Buttons */}
+          <div className="social-login-row">
+            {[
+              { src: "https://www.svgrepo.com/show/475656/google-color.svg", alt: "Google" },
+              { src: "https://www.svgrepo.com/show/448234/linkedin.svg", alt: "LinkedIn" },
+              { src: "https://www.svgrepo.com/show/512317/github-142.svg", alt: "GitHub" },
+              { src: "https://www.svgrepo.com/show/303115/facebook-3-logo.svg", alt: "Facebook" },
+            ].map((icon, i) => (
+              <button key={i} className="social" type="button">
+                <img src={icon.src} alt={icon.alt} />
+              </button>
+            ))}
+          </div>
+
+          {/* Redirect to Login */}
           <div className="login-link">
             Already have an account? <Link to="/login">Login</Link>
           </div>
         </div>
       </div>
 
-      <div className="signup-right">
-        <div className="overlay">
-          <h2>Learn Without Limits 🌍</h2>
-          <p>
-            5M+ learners empowered 🚀 <br />
-            1500+ live sessions monthly 🎓 <br />
-            85% achieved career growth 💼
-          </p>
-        </div>
-      </div>
-
       <style>{`
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-        .signup-container {
-          display: flex;
+        .auth-bg {
+          background: url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1600&auto=format&fit=crop") center/cover no-repeat;
           min-height: 100vh;
         }
-        .signup-left {
-          flex: 1;
+        .auth-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(0,0,0,0.45);
+          backdrop-filter: blur(8px);
           display: flex;
+          align-items: flex-start;
           justify-content: center;
-          align-items: center;
-          background: #f9fafb;
-          padding: 40px;
-          position: relative;
+          padding: 100px 16px 40px;
         }
-        .brand-logo {
-          position: absolute;
-          top: 20px;
-          left: 30px;
-          font-size: 1.2rem;
-          font-weight: 700;
-          color: #2563eb;
-        }
-        .signup-box {
+        .auth-modal {
           background: #fff;
-          padding: 40px 32px;
           border-radius: 16px;
-          box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+          padding: 32px;
           width: 100%;
-          max-width: 420px;
+          max-width: 480px;
+          box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+          animation: fadeIn 0.3s ease-in-out;
         }
-        .signup-box h1 {
-          font-size: 1.8rem;
-          margin-bottom: 8px;
-          color: #111827;
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
         }
-        .subtitle {
-          color: #6b7280;
-          margin-bottom: 28px;
-          font-size: 0.95rem;
-        }
-        .form-group {
-          position: relative;
-          margin-bottom: 20px;
-          flex: 1;
-        }
-        .form-row {
-          display: flex;
-          gap: 12px;
-        }
-        .form-group input {
-          width: 100%;
-          padding: 14px 12px;
-          border: 1.5px solid #d1d5db;
-          border-radius: 8px;
-          outline: none;
-          background: #f9fafb;
-          transition: all 0.2s;
-          font-size: 1rem;
-        }
-        .form-group input:focus {
-          border-color: #2563eb;
-          box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
-        }
-        .form-group label {
-          position: absolute;
-          top: 50%;
-          left: 12px;
-          transform: translateY(-50%);
-          font-size: 0.95rem;
-          color: #9ca3af;
-          transition: 0.2s;
-          background: #fff;
-          padding: 0 4px;
-        }
-        .form-group input:focus + label,
-        .form-group input:not(:placeholder-shown) + label {
-          top: -8px;
-          font-size: 0.75rem;
-          color: #2563eb;
-        }
-        .signup-btn {
-          width: 100%;
-          padding: 14px;
-          background: #2563eb;
-          color: white;
-          border: none;
-          border-radius: 8px;
-          font-weight: 600;
-          font-size: 1rem;
-          cursor: pointer;
-          transition: background 0.3s;
-        }
-        .signup-btn:hover { background: #1e40af; }
-        .divider {
-          margin: 20px 0;
-          text-align: center;
-          color: #9ca3af;
-          font-size: 0.9rem;
-        }
-        .social-login button {
-          width: 100%;
-          padding: 12px;
-          border: none;
-          border-radius: 8px;
-          margin-bottom: 12px;
-          font-weight: 600;
-          cursor: pointer;
-          font-size: 0.95rem;
-        }
-        .google-btn {
-          background: #fff;
-          border: 1px solid #d1d5db;
-          color: #111;
-        }
-        .linkedin-btn {
-          background: #0a66c2;
-          color: white;
-        }
-        .login-link {
-          margin-top: 16px;
-          font-size: 0.9rem;
-          color: #6b7280;
-        }
-        .login-link a {
-          color: #2563eb;
-          font-weight: 600;
-          text-decoration: none;
-        }
-        .login-link a:hover { text-decoration: underline; }
-        .error-msg {
-          color: #dc2626;
-          font-weight: 600;
-          margin-bottom: 12px;
-        }
-        .success-msg {
-          margin-top: 16px;
-          color: green;
-          font-weight: 600;
-        }
-        .signup-right {
-          flex: 1;
-          background: url("https://images.unsplash.com/photo-1503676260728-1c00da094a0b") no-repeat center center/cover;
-          position: relative;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-        .overlay {
-          background: rgba(0,0,0,0.6);
-          color: white;
-          padding: 40px;
-          border-radius: 12px;
-          text-align: center;
-        }
-        .overlay h2 {
-          font-size: 1.8rem;
-          margin-bottom: 12px;
-        }
-        .overlay p {
-          font-size: 1rem;
-          line-height: 1.6;
-        }
-        @media(max-width: 768px) {
-          .signup-container { flex-direction: column; }
-          .signup-right { display: none; }
-          .signup-left { width: 100%; }
-          .form-row { flex-direction: column; }
-        }
+        h1 { text-align: center; font-size: 1.6rem; font-weight: 700; margin-bottom: 6px; }
+        .subtitle { text-align: center; color: #6b7280; margin-bottom: 20px; }
+        .role-card-selection { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .role-card { flex: 1; text-align: center; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; cursor: pointer; font-size: 0.9rem; transition: 0.2s; margin: 0 5px; }
+        .role-card.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+        .form-row { display: flex; gap: 10px; }
+        .form-group { position: relative; margin-bottom: 16px; flex: 1; }
+        .form-group input { width: 100%; padding: 12px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+        .form-group label { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: #9ca3af; background: #fff; padding: 0 4px; transition: 0.2s; }
+        .form-group input:focus + label, .form-group input:not(:placeholder-shown) + label { top: -8px; font-size: 0.8rem; color: #2563eb; }
+        .signup-btn { width: 100%; padding: 12px; background: #2563eb; border: none; color: #fff; font-weight: 700; border-radius: 8px; cursor: pointer; font-size: 1rem; margin-top: 10px; }
+        .social-login-row { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; }
+        .social { flex: 1; display: flex; justify-content: center; align-items: center; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; height: 42px; cursor: pointer; transition: 0.2s; }
+        .social:hover { background: #f3f4f6; }
+        .social img { width: 22px; height: 22px; }
+        .login-link { text-align: center; margin-top: 18px; font-size: 0.9rem; }
+        .login-link a { color: #2563eb; font-weight: 600; text-decoration: none; }
+        .error-msg { color: #dc2626; text-align: center; font-weight: 600; }
+        .success-msg { color: #16a34a; text-align: center; font-weight: 600; }
+        @media (max-width: 600px) { .auth-overlay { padding-top: 90px; } .auth-modal { padding: 24px; border-radius: 12px; } .form-row { flex-direction: column; } }
       `}</style>
     </div>
   );

@@ -7,7 +7,8 @@ export default function CorporateTraining() {
   // --- Intersection Observer (Animation on Scroll) ---
   useEffect(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    // Fallback if ref is not yet assigned (though sectionRef.current is usually set on mount)
+    if (!section) return; 
 
     const obs = new IntersectionObserver(
       (entries) => {

@@ -1,271 +1,290 @@
+// src/components/CertificationShowcase.jsx (Updated)
+
 import React, { useEffect, useRef } from "react";
-// 🚨 CORRECTION: Use a single, correctly named import variable for the local asset.
-// (Assuming you've renamed your file to reflect the new brand.)
-import hgCertificateImage from "../assets/photos/TalentMindsCertificate.png"; 
+// Import the local image asset (assuming the file is .jpg - adjust extension if needed)
+import talentmindsCertificate from "../assets/photos/TalentmindsCertificate.png"; 
+// NOTE: For a real React Router app, you would use 'import { Link } from "react-router-dom";' 
+// and wrap the link with <Link to="/partnerships">...</Link>
 
 export default function CertificationShowcase() {
-  const sectionRef = useRef(null);
-  const imageRef = useRef(null);
+    const sectionRef = useRef(null);
+    const imageRef = useRef(null); 
 
-  // --- Intersection Observer (Animation on Scroll) ---
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
+    // --- Intersection Observer (Animation on Scroll) ---
+    useEffect(() => {
+        const section = sectionRef.current;
+        if (!section) return;
 
-    const obs = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((e) => e.isIntersecting && section.classList.add("visible")),
-      { threshold: 0.2 }
+        const obs = new IntersectionObserver(
+            (entries) =>
+                entries.forEach((e) => {
+                    if (e.isIntersecting) section.classList.add("visible");
+                }),
+            { threshold: 0.2 }
+        );
+        obs.observe(section);
+        return () => obs.disconnect();
+    }, []);
+
+    // --- Dynamic Image Tilt Effect ---
+    useEffect(() => {
+        // (Existing mouse move and leave logic remains here...)
+        const handleMouseMove = (e) => {
+            const imageWrapper = imageRef.current;
+            if (imageWrapper) {
+                const cert = imageWrapper.querySelector('.cs-cert-mockup');
+                const rect = imageWrapper.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                
+                cert.style.transform = `scale(1.05) rotateX(${-y * 5}deg) rotateY(${x * 5}deg)`;
+                
+                const glow = imageWrapper.querySelector('.cs-glow');
+                glow.style.transform = `translate(${x * 30}px, ${y * 30}px)`;
+            }
+        };
+
+        const handleMouseLeave = () => {
+            const imageWrapper = imageRef.current;
+            if (imageWrapper) {
+                const cert = imageWrapper.querySelector('.cs-cert-mockup');
+                cert.style.transform = `scale(1.0) rotateX(0deg) rotateY(0deg)`;
+                
+                const glow = imageWrapper.querySelector('.cs-glow');
+                glow.style.transform = `translate(0, 0)`;
+            }
+        };
+
+        const currentImageRef = imageRef.current;
+        if (currentImageRef) {
+            currentImageRef.addEventListener("mousemove", handleMouseMove);
+            currentImageRef.addEventListener("mouseleave", handleMouseLeave);
+        }
+
+        return () => {
+            if (currentImageRef) {
+                currentImageRef.removeEventListener("mousemove", handleMouseMove);
+                currentImageRef.removeEventListener("mouseleave", handleMouseLeave);
+            }
+        };
+    }, []);
+
+
+    return (
+        <section ref={sectionRef} className="cs-section">
+            <div className="cs-container">
+                <div className="cs-content">
+                    <p className="cs-tagline">Certification of Excellence</p>
+                    <h2 className="cs-title">
+                        Your Success, <span className="highlight-text">Officially Recognized</span>
+                    </h2>
+                    <p className="cs-desc">
+                        Earn the **HG's Talent Minds Everywhere** Certification, a benchmark for industry readiness. 
+                        Our credentials are not just pieces of paper; they are a verifiable proof of mastery, respected by leading employers globally.
+                    </p>
+
+                    <div className="cs-badges">
+                        <div className="cs-badge"><span>🔒</span> Blockchain Verified</div>
+                        <div className="cs-badge"><span>🌐</span> Globally Recognized</div>
+                        <div className="cs-badge"><span>🤝</span> Industry Partnered</div>
+                    </div>
+                    
+                    <div className="cs-cta-block">
+                        <p className="cs-cta-text">
+                            Ready to demonstrate your expertise? 
+                            {/* --- THE KEY CHANGE IS HERE --- */}
+                            <a href="/partnerships" className="cs-cta-link">
+                                See our Global Recognition Partners
+                            </a>
+                        </p>
+                    </div>
+                    
+                </div>
+
+                <div ref={imageRef} className="cs-image">
+                    <div className="cs-glow"></div>
+                    <div className="cs-cert-mockup">
+                        <img 
+                            src={talentmindsCertificate} 
+                            alt="HG's Talent Minds Everywhere Professional Certification Diploma" 
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <style>{`
+                /* (All your existing internal CSS is here...) */
+                .cs-section {
+                    position: relative;
+                    background: linear-gradient(135deg, #0b1e3a 0%, #172d53 60%, #0b1e3a 100%);
+                    color: #fff;
+                    padding: 100px 20px;
+                    overflow: hidden;
+                    opacity: 0;
+                    transform: translateY(60px);
+                    transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+                }
+                .cs-section.visible { 
+                    opacity: 1; 
+                    transform: translateY(0); 
+                }
+                .cs-container {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    max-width: 1200px;
+                    margin: 0 auto;
+                    flex-wrap: wrap;
+                    gap: 50px;
+                    position: relative;
+                    z-index: 2;
+                }
+                .cs-content { 
+                    flex: 1; 
+                    min-width: 300px;
+                    max-width: 550px; 
+                }
+                .cs-tagline {
+                    color: #facc15;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    margin-bottom: 10px;
+                }
+                .cs-title {
+                    font-size: 2.8rem;
+                    font-weight: 800;
+                    line-height: 1.2;
+                    margin-bottom: 20px;
+                    text-shadow: 0 3px 10px rgba(0,0,0,0.3);
+                }
+                .cs-title .highlight-text {
+                    background: linear-gradient(90deg, #fde047 0%, #fbbf24 100%);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                }
+                .cs-desc {
+                    color: #e0e7ff;
+                    font-size: 1.1rem;
+                    line-height: 1.7;
+                    margin-bottom: 40px; 
+                }
+                .cs-badges {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 15px;
+                    margin-bottom: 30px; 
+                }
+                .cs-badge {
+                    background: rgba(255, 255, 255, 0.1);
+                    border: 1px solid rgba(255, 255, 255, 0.2);
+                    border-radius: 50px;
+                    padding: 8px 18px;
+                    font-weight: 600;
+                    font-size: 0.95rem;
+                    color: #fff;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    transition: background 0.3s ease;
+                }
+                .cs-badge span {
+                    color: #fbbf24;
+                    font-size: 1.1rem;
+                }
+                .cs-badge:hover {
+                    background: rgba(255, 255, 255, 0.15);
+                }
+                .cs-cta-block {
+                    margin-top: 20px;
+                    padding: 15px 0;
+                }
+                .cs-cta-text {
+                    font-size: 1rem;
+                    color: #ccc;
+                }
+                .cs-cta-link {
+                    color: #fbbf24; 
+                    font-weight: 700;
+                    text-decoration: none;
+                    border-bottom: 2px solid rgba(251, 191, 36, 0.5);
+                    transition: border-bottom-color 0.3s ease;
+                }
+                .cs-cta-link:hover {
+                    border-bottom-color: #fde047;
+                }
+                .cs-image {
+                    flex: 1;
+                    min-width: 320px;
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    position: relative;
+                    perspective: 1500px; 
+                    padding: 30px; 
+                    height: auto; 
+                    max-width: 600px; 
+                }
+                .cs-glow {
+                    position: absolute;
+                    width: 80%;
+                    height: 80%;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    border-radius: 50%;
+                    background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, transparent 60%);
+                    filter: blur(50px);
+                    transition: transform 0.4s ease;
+                    z-index: 0;
+                }
+                .cs-cert-mockup {
+                    position: relative; 
+                    width: 100%; 
+                    height: auto;
+                    transform-style: preserve-3d;
+                    transition: transform 0.4s ease;
+                    z-index: 1;
+                    margin: 0 auto;
+                }
+                .cs-image img {
+                    width: 100%;
+                    height: auto;
+                    border-radius: 10px;
+                    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); 
+                    border: 1px solid rgba(255, 255, 255, 0.3);
+                    will-change: transform;
+                }
+                @media (max-width: 900px) {
+                    .cs-container { 
+                        flex-direction: column; 
+                        text-align: center; 
+                        gap: 30px;
+                    }
+                    .cs-content { 
+                        max-width: 100%; 
+                    }
+                    .cs-title { 
+                        font-size: 2.2rem; 
+                    }
+                    .cs-desc { 
+                        font-size: 1rem; 
+                    }
+                    .cs-badges { 
+                        justify-content: center; 
+                    }
+                    .cs-image {
+                        padding: 0;
+                        margin-top: 30px;
+                        max-width: 400px; 
+                        height: auto; 
+                    }
+                }
+                @media (max-width: 600px) {
+                    .cs-title { font-size: 1.8rem; }
+                    .cs-glow { filter: blur(30px); }
+                }
+            `}</style>
+        </section>
     );
-    obs.observe(section);
-    return () => obs.disconnect();
-  }, []);
-
-  // --- Parallax Effect (Mouse Move) ---
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const image = imageRef.current;
-      if (image) {
-        const rect = image.getBoundingClientRect();
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        image.style.transform = `translate(${x * 12}px, ${y * 12}px) scale(1.03) rotateZ(${x * 1}deg)`;
-      }
-    };
-
-    const handleMouseLeave = () => {
-      const image = imageRef.current;
-      if (image) {
-        image.style.transform = `translate(0, 0) scale(1) rotateZ(0deg)`;
-      }
-    };
-
-    const currentImageRef = imageRef.current;
-    if (currentImageRef) {
-      currentImageRef.addEventListener("mousemove", handleMouseMove);
-      currentImageRef.addEventListener("mouseleave", handleMouseLeave);
-    }
-
-    return () => {
-      if (currentImageRef) {
-        currentImageRef.removeEventListener("mousemove", handleMouseMove);
-        currentImageRef.removeEventListener("mouseleave", handleMouseLeave);
-      }
-    };
-  }, []);
- 
-
-  return (
-    <section ref={sectionRef} className="cs-section">
-      <div className="cs-container">
-        <div className="cs-content">
-          <h2 className="cs-title">HG's Talent Minds Everywhere Verified Certification</h2>
-          <p className="cs-desc">
-            Unlock your full potential with <span className="highlight-text">HG's Talent Minds Everywhere</span>!
-            Every certification is blockchain-verified, offering unparalleled credibility and global recognition.
-            Make your achievements shine and stand out to top employers worldwide.
-          </p>
-
-          <div className="cs-badges">
-            <div className="cs-badge"><span>🔒</span> Blockchain Verified</div>
-            <div className="cs-badge"><span>🌐</span> Globally Recognized</div>
-            <div className="cs-badge"><span>✨</span> Premium Credibility</div>
-          </div>
-        </div>
-
-        <div className="cs-image">
-          <div className="cs-glow"></div>
-          <img
-            ref={imageRef}
-            // 🚨 USAGE: Using the corrected local import variable.
-            src={hgCertificateImage} 
-            alt="HG's Talent Minds Everywhere Verified Certificate"
-          />
-          <div className="cs-watermark">HG's Talent Minds Everywhere</div>
-        </div>
-      </div>
-
-      <style>{`
-        .cs-section {
-          position: relative;
-          background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
-          color: #fff;
-          padding: 120px 20px;
-          overflow: hidden;
-          opacity: 0;
-          transform: translateY(80px);
-          transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-          box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
-        }
-        .cs-section.visible { opacity: 1; transform: translateY(0); }
-
-        .cs-container {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          max-width: 1300px;
-          margin: 0 auto;
-          flex-wrap: wrap;
-          gap: 70px;
-          position: relative;
-          z-index: 2;
-        }
-
-        .cs-content { flex: 1; min-width: 300px; }
-        .cs-title {
-          font-size: 3.5rem;
-          font-weight: 900;
-          margin-bottom: 25px;
-          background: linear-gradient(90deg, #e0f2fe 0%, #facc15 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          line-height: 1.1;
-          text-shadow: 0 5px 15px rgba(0,0,0,0.3);
-        }
-        .cs-desc {
-          font-size: 1.25rem;
-          margin-bottom: 45px;
-          color: #e0e7ff;
-          max-width: 600px;
-          line-height: 1.7;
-        }
-        .highlight-text {
-            color: #facc15;
-            font-weight: 700;
-        }
-
-        .cs-badges {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 20px;
-        }
-        .cs-badge {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          background: rgba(255,255,255,0.15);
-          border: 1px solid rgba(255,255,255,0.25);
-          padding: 12px 22px;
-          border-radius: 10px;
-          font-weight: 700;
-          font-size: 1.05rem;
-          color: #fde047;
-          transition: all 0.4s ease-out;
-          position: relative;
-          overflow: hidden;
-          box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-        .cs-badge:hover {
-          background: rgba(255,255,255,0.25);
-          transform: translateY(-5px) scale(1.03);
-          box-shadow: 0 8px 25px rgba(0,0,0,0.3);
-        }
-        .cs-badge::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -120%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            transition: all 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        .cs-badge:hover::before {
-            left: 120%;
-        }
-
-        .cs-image {
-          flex: 1;
-          min-width: 320px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          position: relative;
-          perspective: 1000px;
-        }
-
-        .cs-glow {
-          position: absolute;
-          width: 550px;
-          height: 550px;
-          background: radial-gradient(circle, rgba(255,255,255,0.6) 0%, transparent 75%);
-          filter: blur(120px);
-          z-index: 0;
-          border-radius: 50%;
-          animation: pulseGlow 4s infinite alternate ease-in-out;
-        }
-
-        @keyframes pulseGlow {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            100% { transform: scale(1.05); opacity: 1; }
-        }
-
-        .cs-image img {
-          position: relative;
-          z-index: 1;
-          width: 650px;
-          max-width: 100%;
-          border-radius: 20px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-          border: 5px solid rgba(255,255,255,0.4);
-          transition: transform 0.8s ease-out, box-shadow 0.8s ease-out;
-          background: rgba(255,255,255,0.1);
-          will-change: transform;
-          outline: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .cs-watermark {
-          position: absolute;
-          bottom: 30px;
-          right: 60px;
-          font-size: 1.8rem;
-          font-weight: 800;
-          color: rgba(255,255,255,0.3);
-          pointer-events: none;
-          z-index: 2;
-          opacity: 0.9;
-          text-shadow: 0 2px 5px rgba(0,0,0,0.2);
-        }
-
-        /* --- Responsive Adjustments (Richer, More Detailed) --- */
-        @media (max-width: 1024px) {
-          .cs-container { gap: 60px; }
-          .cs-title { font-size: 3rem; }
-          .cs-desc { font-size: 1.2rem; }
-          .cs-image img { width: 580px; }
-          .cs-glow { width: 480px; height: 480px; filter: blur(100px); }
-          .cs-watermark { font-size: 1.6rem; bottom: 25px; right: 50px; }
-        }
-
-        @media (max-width: 900px) {
-          .cs-container { flex-direction: column; text-align: center; gap: 40px; }
-          .cs-title { font-size: 2.8rem; }
-          .cs-desc { max-width: 100%; margin: 0 auto 35px; }
-          .cs-badges { justify-content: center; gap: 18px; }
-          .cs-image img { width: 85%; margin-top: 40px; }
-          .cs-glow { width: 400px; height: 400px; filter: blur(80px); }
-          .cs-watermark { font-size: 1.4rem; bottom: 20px; right: 40px; }
-        }
-
-        @media (max-width: 600px) {
-          .cs-section { padding: 80px 15px; }
-          .cs-title { font-size: 2.2rem; margin-bottom: 20px;}
-          .cs-desc { font-size: 1.1rem; margin-bottom: 30px;}
-          .cs-badges { gap: 12px; }
-          .cs-badge { padding: 10px 15px; font-size: 0.95rem; }
-          .cs-image img { width: 95%; border-radius: 15px; }
-          .cs-glow { width: 300px; height: 300px; filter: blur(60px); }
-          .cs-watermark { font-size: 1.2rem; bottom: 15px; right: 25px; }
-        }
-
-        @media (max-width: 480px) {
-            .cs-title { font-size: 1.8rem; }
-            .cs-desc { font-size: 1rem; }
-            .cs-badge { font-size: 0.85rem; padding: 8px 12px; }
-            .cs-watermark { font-size: 1rem; bottom: 10px; right: 15px; }
-            .cs-image img { box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
-        }
-      `}</style>
-    </section>
-  );
 }

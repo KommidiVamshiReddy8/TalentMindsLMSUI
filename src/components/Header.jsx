@@ -364,7 +364,7 @@ export default function Header() {
 
         /* Login */
         .tm-login-btn {
-          background: var(--primary-yellow);
+          
           color: var(--text-dark);
           padding: 9px 20px;
           border-radius: 8px;
@@ -373,7 +373,7 @@ export default function Header() {
           white-space: nowrap; /* Prevent wrap on desktop */
         }
         .tm-login-btn:hover {
-          background: #ffdb58;
+        
           transform: translateY(-1px);
         }
 

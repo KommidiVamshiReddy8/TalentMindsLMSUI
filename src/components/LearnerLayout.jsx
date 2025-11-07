@@ -1,234 +1,250 @@
-import React, { useEffect, useState } from "react";
-import { Outlet, Link, useNavigate } from "react-router-dom";
-import LearnerSidebar from "../Sidebar/LearnerSidebar.jsx";
-import QuickNav from "../Navbar/QuickNav.jsx";
-import { Menu, X } from "lucide-react";
+// import React, { useEffect, useState } from "react";
+// import { Outlet, NavLink, useNavigate, Link } from "react-router-dom"; 
+// import { Menu, X } from "lucide-react"; // Import X for closing the menu
+// import QuickNav from "../components/QuickNav/QuickNav.jsx"; 
 
-export default function LearnerLayout() {
-  const navigate = useNavigate();
-  const [learner, setLearner] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("learner")) || null;
-    } catch {
-      return null;
-    }
-  });
+// // --- START: New/Updated Components ---
 
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [quickNavOpen, setQuickNavOpen] = useState(false);
+// // Nav Links Data
+// const navItems = [
+//     { to: "/dashboard", label: "Overview", end: true },
+//     { to: "/dashboard/my-courses", label: "My Courses" },
+//     { to: "/dashboard/assignments", label: "Assignments" },
+//     { to: "/dashboard/discussions", label: "Discussions" },
+//     { to: "/dashboard/notifications", label: "Notifications" },
+//     { to: "/dashboard/profile", label: "Profile" },
+//     { to: "/dashboard/settings", label: "Settings" },
+// ];
 
-  useEffect(() => {
-    if (!learner) navigate("/login");
-  }, [learner, navigate]);
+// const Sidebar = ({ open, onClose }) => {
+//     const navLinkStyle = ({ isActive }) => ({ 
+//         color: isActive ? "#2563eb" : "#0f172a", 
+//         fontWeight: isActive ? 700 : 500,
+//         padding: '8px 12px',
+//         textDecoration: 'none',
+//         display: 'block',
+//         borderRadius: '4px',
+//         backgroundColor: isActive ? "#eff6ff" : "transparent",
+//     });
 
-  function handleLogout() {
-    localStorage.removeItem("learner");
-    navigate("/login");
-  }
+//     return (
+//         // The sidebar wrapper handles desktop width and mobile slide-out
+//         <div style={{
+//             width: '240px',
+//             minWidth: '240px',
+//             height: '100%',
+//             backgroundColor: '#fff',
+//             position: 'fixed', // Fixed for mobile slide-out
+//             top: 0,
+//             left: 0,
+//             zIndex: 1000,
+//             boxShadow: '0 0 15px rgba(0,0,0,0.1)',
+//             transition: 'transform 0.3s ease-out',
+//             transform: open ? 'translateX(0)' : 'translateX(-100%)', // Slide in/out on mobile
+//             // 🚨 Desktop Override: Make it visible and static on large screens
+//             '@media (min-width: 992px)': {
+//                 position: 'static',
+//                 transform: 'translateX(0)',
+//                 boxShadow: 'none',
+//                 borderRight: '1px solid #e2e8f0',
+//                 height: '100vh', // Stretch to full viewport height for desktop
+//                 paddingTop: '64px', // Space for the fixed header
+//             },
+//         }}>
+//             <div style={{ padding: '20px' }}>
+//                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+//                     <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#1e293b' }}>My Learning</div>
+//                     {/* Close button visible only on mobile */}
+//                     <button 
+//                         onClick={onClose} 
+//                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}
+//                         className="mobile-only-close"
+//                     >
+//                         <X size={20} />
+//                     </button>
+//                 </div>
+//                 <nav style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+//                     {navItems.map(item => (
+//                         <NavLink key={item.to} to={item.to} end={item.end} style={navLinkStyle}>
+//                             {item.label}
+//                         </NavLink>
+//                     ))}
+//                 </nav>
+//             </div>
+//         </div>
+//     );
+// };
 
-  return (
-    <div className="tm-wrap">
-      {/* Sidebar */}
-      <aside className={`tm-sidebar-area ${sidebarOpen ? "open" : ""}`}>
-        <div className="tm-brand">
-          <Link to="/dashboard">TalentMinds</Link>
-          <button
-            className="tm-close"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-          >
-            <X size={22} />
-          </button>
-        </div>
+// // ... Header and Footer (No change needed from previous step, except in use below) ...
+// const Header = ({ learner, onQuickNavToggle, onMobileMenuToggle }) => (
+//     <header style={{ 
+//         height: '64px', 
+//         backgroundColor: '#fff', 
+//         borderBottom: '1px solid #e2e8f0',
+//         padding: '0 20px', 
+//         display: 'flex', 
+//         justifyContent: 'space-between', 
+//         alignItems: 'center',
+//         position: 'sticky', 
+//         top: 0, 
+//         zIndex: 100 
+//     }}>
+//         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+//             {/* Hamburger visible on mobile, hidden on desktop (must use CSS media query) */}
+//             <button 
+//                 onClick={onMobileMenuToggle} 
+//                 style={{ 
+//                     background: 'none', 
+//                     border: 'none', 
+//                     cursor: 'pointer', 
+//                     color: '#0f4f9f',
+//                     // This button should be hidden on desktop (> 992px) via CSS class
+//                 }} 
+//                 className="tm-hamburger" 
+//             >
+//                  <Menu size={24} /> 
+//             </button>
+//             <Link to="/dashboard" style={{ fontWeight: 800, fontSize: '1.2rem', color: '#0f4f9f', textDecoration: 'none' }}>
+//                 LEARNER HUB
+//             </Link>
+//         </div>
+//         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+//             <span style={{ color: '#475569', fontSize: '0.9rem', fontWeight: 600 }}>
+//                 Welcome, {learner?.firstName || "Learner"}!
+//             </span>
+//             <div
+//                 style={{ 
+//                     width: '38px', height: '38px', borderRadius: '50%', 
+//                     backgroundColor: '#0f4f9f', color: '#fff', 
+//                     display: 'flex', alignItems: 'center', justifyContent: 'center', 
+//                     fontWeight: 800, cursor: 'pointer' 
+//                 }}
+//                 onClick={onQuickNavToggle}
+//             >
+//                 {(learner?.firstName?.[0] || "L").toUpperCase()}
+//             </div>
+//         </div>
+//     </header>
+// );
 
-        <LearnerSidebar />
+// const Footer = () => (
+//     <footer style={{ 
+//         padding: '12px 20px', 
+//         textAlign: 'center', 
+//         fontSize: '0.8rem', 
+//         color: '#64748b', 
+//         borderTop: '1px solid #e2e8f0',
+//         backgroundColor: '#f8fafc',
+//         width: '100%',
+//         marginTop: 'auto'
+//     }}>
+//         © {new Date().getFullYear()} Learning Platform. All rights reserved.
+//     </footer>
+// );
+// // --- END: New/Updated Components ---
 
-        <div className="tm-side-cta">
-          <button className="tm-logout" onClick={handleLogout}>
-            Logout
-          </button>
-        </div>
-      </aside>
 
-      {/* Overlay for mobile sidebar */}
-      {sidebarOpen && <div className="tm-overlay" onClick={() => setSidebarOpen(false)} />}
+// export default function LearnerLayout() {
+//     const navigate = useNavigate();
+//     const [learner, setLearner] = useState(() => {
+//         try {
+//             const data = localStorage.getItem("learner");
+//             return data ? JSON.parse(data) : null;
+//         } catch { return null; }
+//     });
 
-      {/* Main area */}
-      <div className="tm-main-area">
-        <header className="tm-topbar">
-          <div className="tm-left">
-            <button
-              className="tm-hamburger"
-              onClick={() => setSidebarOpen(true)}
-              aria-label="Open sidebar"
-            >
-              <Menu size={22} />
-            </button>
-            <span>Welcome{learner?.firstName ? `, ${learner.firstName}` : ""}</span>
-          </div>
+//     const [loading, setLoading] = useState(true); 
+//     const [quickOpen, setQuickOpen] = useState(false);
+//     // Control state for the mobile slide-out sidebar
+//     const [sidebarOpen, setSidebarOpen] = useState(false); 
 
-          <div className="tm-right">
-            <div
-              className="tm-avatar"
-              onClick={() => setQuickNavOpen(!quickNavOpen)}
-              role="button"
-              aria-label="Open quick menu"
-            >
-              {(learner?.firstName?.[0] || "U").toUpperCase()}
-            </div>
-            <div className="tm-name">{learner?.firstName || "Learner"}</div>
-          </div>
-        </header>
+//     // Close mobile sidebar on route change
+//     useEffect(() => {
+//         setSidebarOpen(false);
+//     }, [window.location.pathname]);
 
-        <main className="tm-content">
-          <Outlet />
-        </main>
-      </div>
+//     useEffect(() => {
+//         if (learner) { setLoading(false); } 
+//         else { navigate("/login", { replace: true }); }
+//     }, [learner, navigate]);
 
-      {/* Quick Navigation Popup */}
-      <QuickNav
-        open={quickNavOpen}
-        onClose={() => setQuickNavOpen(false)}
-        onLogout={handleLogout}
-        anchor="right"
-      />
+//     function handleLogout() {
+//         localStorage.removeItem("learner");
+//         setLearner(null);
+//         setLoading(true);
+//     }
 
-      <style>{`
-        :root {
-          --accent: #2563eb;
-          --muted: #6b7280;
-        }
-        .tm-wrap {
-          display: flex;
-          min-height: 100vh;
-          font-family: Inter, system-ui, Arial;
-          background: #f7fbff;
-          position: relative;
-          overflow-x: hidden;
-        }
-        .tm-sidebar-area {
-          width: 260px;
-          background: linear-gradient(180deg, #0f172a, #071029);
-          color: #fff;
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          transition: transform 0.3s ease;
-        }
-        .tm-brand {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-        }
-        .tm-brand a {
-          color: #fff;
-          font-weight: 800;
-          font-size: 1.05rem;
-          text-decoration: none;
-        }
-        .tm-close {
-          background: transparent;
-          border: none;
-          color: #fff;
-          cursor: pointer;
-          display: none;
-        }
-        .tm-side-cta {
-          margin-top: auto;
-        }
-        .tm-logout {
-          width: 100%;
-          padding: 10px;
-          border-radius: 8px;
-          background: transparent;
-          border: 1px solid rgba(255, 255, 255, 0.06);
-          color: #fff;
-          cursor: pointer;
-          font-weight: 700;
-        }
+//     if (loading || !learner) {
+//         return (
+//             <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9', fontSize: '1.2rem', color: '#0f4f9f' }}>
+//                 Loading Dashboard...
+//             </div>
+//         );
+//     }
+  
+//     return (
+//         // Main container must use grid or flex to align sidebar and content
+//         <div style={{ 
+//             display: "flex", 
+//             minHeight: "100vh", 
+//             backgroundColor: "#f8fafc",
+//             // 🚨 Use Flexbox for Main Desktop Layout: Sidebar + Content
+//         }}>
+            
+//             {/* 🎯 New Sidebar Component (Permanent on Desktop, Toggled on Mobile) */}
+//             <Sidebar 
+//                 open={sidebarOpen} 
+//                 onClose={() => setSidebarOpen(false)} 
+//             />
+            
+//             {/* Mobile Overlay (Only visible when sidebar is open on mobile) */}
+//             {sidebarOpen && 
+//                 <div 
+//                     onClick={() => setSidebarOpen(false)} 
+//                     style={{ 
+//                         position: 'fixed', 
+//                         inset: 0, 
+//                         backgroundColor: 'rgba(0,0,0,0.4)', 
+//                         zIndex: 999 
+//                     }} 
+//                 />
+//             }
 
-        .tm-main-area {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-        }
+//             {/* Content Wrapper */}
+//             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+//                 <Header 
+//                     learner={learner} 
+//                     onQuickNavToggle={() => setQuickOpen(!quickOpen)} 
+//                     onMobileMenuToggle={() => setSidebarOpen(true)}
+//                 />
 
-        .tm-topbar {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          padding: 14px 20px;
-          background: #fff;
-          border-bottom: 1px solid #eef2ff;
-        }
-        .tm-left {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          color: var(--muted);
-          font-weight: 700;
-        }
-        .tm-hamburger {
-          background: transparent;
-          border: none;
-          cursor: pointer;
-          display: none;
-        }
-        .tm-right {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          cursor: pointer;
-        }
-        .tm-avatar {
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          background: var(--accent);
-          color: #fff;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 800;
-        }
-        .tm-name {
-          font-weight: 700;
-          color: #0f172a;
-        }
+//                 <div style={{ 
+//                     flex: 1, 
+//                     padding: "20px", 
+//                     maxWidth: 1250, 
+//                     margin: "0 auto", 
+//                     width: "100%",
+//                 }}>
+//                     <main style={{ flex: 1, minHeight: 0 }}>
+//                         <Outlet />
+//                     </main>
+//                 </div>
 
-        .tm-content {
-          padding: 24px;
-        }
+//                 <QuickNav
+//                     open={quickOpen}
+//                     onClose={() => setQuickOpen(false)}
+//                     onLogout={handleLogout}
+//                     anchor="top-right"
+//                 />
+                
+//                 <Footer />
+//             </div>
 
-        /* Mobile styles */
-        @media (max-width: 900px) {
-          .tm-sidebar-area {
-            position: fixed;
-            top: 0;
-            left: 0;
-            bottom: 0;
-            transform: translateX(-100%);
-            z-index: 1200;
-            box-shadow: 6px 0 20px rgba(0, 0, 0, 0.25);
-          }
-          .tm-sidebar-area.open {
-            transform: translateX(0);
-          }
-          .tm-hamburger {
-            display: inline-flex;
-          }
-          .tm-close {
-            display: inline-flex;
-          }
-          .tm-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.4);
-            z-index: 1100;
-          }
-        }
-      `}</style>
-    </div>
-  );
-}
+//             {/* 🚨 CRITICAL CSS FOR RESPONSIVENESS (since you're using inline styles):
+//               You must ensure that the Sidebar and Header elements are correctly styled 
+//               using CSS media queries for different screen sizes, especially to hide 
+//               the mobile menu button on desktop and position the fixed sidebar correctly.
+//             */}
+//         </div>
+//     );
+// }

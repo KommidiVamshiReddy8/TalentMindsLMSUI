@@ -2,16 +2,16 @@ import React from "react";
 import shashank from "../assets/photos/shashank.jpg";
 import yugendar from "../assets/photos/yugendar.jpg";
 import manikanta from "../assets/photos/manikanta.jpg";
-import anusha from "../assets/photos/anusha.jpg";
+//import anusha from "../assets/photos/anusha.jpg";
 import saikiran from "../assets/photos/saikiran.jpg";
 
 const mentors = [
-  { 
-    name: "Anusha", 
-    role: "Senior Network Engineer & Cloud Mentor", 
-    exp: "8+ Years of Experience", 
-    image: anusha 
-  },
+  // { 
+  //   name: "Anusha", 
+  //   role: "Senior Network Engineer & Cloud Mentor|SIFY Technologies Pvt. Ltd.", 
+  //   exp: "8+ Years of Experience", 
+  //   image: anusha 
+  // },
   { 
     name: "Sai Kiran", 
     role: "Full Stack Mentor | Hypergrid Technologies Pvt. Ltd.", 
@@ -19,8 +19,8 @@ const mentors = [
     image: saikiran 
   },
   { 
-    name: "Manikanta Reddy", 
-    role: "Frontend Mentor | HealthOnus", 
+    name: "Manikanta", 
+    role: "Frontend Mentor | Health On Us", 
     exp: "5+ Years of Experience", 
     image: manikanta 
   },
@@ -32,7 +32,7 @@ const mentors = [
   },
   { 
     name: "Sai Shashank", 
-    role: "Full Stack Engineering Mentor", 
+    role: "Full Stack Engineering Mentor| Olive Crypto Pvt. Ltd.", 
     exp: "9+ Years of Experience", 
     image: shashank 
   },

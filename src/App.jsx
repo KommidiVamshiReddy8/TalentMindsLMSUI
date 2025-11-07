@@ -1,16 +1,21 @@
+// src/App.jsx
+
 import React from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
+
+// Note: Ensure your component files use the .jsx extension for best practice.
 
 import MainLayout from "./layouts/MainLayout";
 
 /* ============ PUBLIC PAGES ============ */
+// NOTE: Home, Partnerships, and Explore are good candidates to use the new components.
 import Home from "./pages/Home";
 import Explore from "./pages/Explore";
 import Resources from "./pages/Resources";
 import Business from "./pages/Business";
 import Reviews from "./pages/Reviews";
 import HireTalent from "./pages/HireTalent";
-import Partnerships from "./pages/Partnerships";
+import Partnerships from "./pages/Partnerships"; // This is where GlobalPartnersShowcase belongs
 import Scholarships from "./pages/Scholarships";
 import FAQ from "./pages/FAQ";
 import Support from "./pages/Support";
@@ -44,16 +49,16 @@ import ResetPasswordPage from "./pages/forgotPasswordFlow/ResetPasswordPage";
 
 /* ============ LEARNER DASHBOARD ============ */
 import LearnerLayout from "./layouts/LearnerLayout";
-import DashboardHome from "./pages/LearnerDashBoard/DashboardHome";
-import MyCourses from "./pages/LearnerDashBoard/MyCourses";
-import CourseDetails from "./pages/LearnerDashBoard/CourseDetails";
-import Assignments from "./pages/LearnerDashBoard/Assignments";
-import Discussions from "./pages/LearnerDashBoard/Discussions";
-import Notifications from "./pages/LearnerDashBoard/Notifications";
-import Grades from "./pages/LearnerDashBoard/Grades";
-import MyProfile from "./pages/LearnerDashBoard/MyProfile";
-import Settings from "./pages/LearnerDashBoard/Settings";
-
+import DashboardHome from "./modules/learner/pages/DashboardHome";
+import MyCourses from "./modules/learner/pages/MyCourses";
+import CourseDetails from "./modules/learner/pages/CourseDetails";
+import Assignments from "./modules/learner/pages/Assignments";
+import Discussions from "./modules/learner/pages/Discussions";
+import Notifications from "./modules/learner/pages/Notifications";
+import Grades from "./modules/learner/pages/Grades";
+import MyProfile from "./modules/learner/pages/MyProfile";
+import Settings from "./modules/learner/pages/Settings";
+import MyCart from "./modules/learner/pages/MyCart";
 /* ============ 404 PAGE ============ */
 const NotFoundPage = () => (
   <div
@@ -90,7 +95,10 @@ export default function App() {
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/hire" element={<HireTalent />} />
           <Route path="/become-mentor" element={<BecomeMentorPage />} />
-          <Route path="/partnerships" element={<Partnerships />} />
+          
+          {/* Partnership Page: Integrate GlobalPartnersShowcase here */}
+          <Route path="/partnerships" element={<Partnerships />} /> 
+          
           <Route path="/scholarships" element={<Scholarships />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/support" element={<Support />} />
@@ -136,6 +144,7 @@ export default function App() {
           <Route path="grades" element={<Grades />} />
           <Route path="profile" element={<MyProfile />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="cart" element={<MyCart />} />
         </Route>
 
         {/* 🧭 404 - Fallback */}
